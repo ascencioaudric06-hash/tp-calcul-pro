@@ -1,99 +1,335 @@
+
 <!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#171717">
-<title>TP Calcul Pro</title>
+<title>TP Calcul Pro V1.1</title>
 <style>
 :root{--bg:#111;--panel:#1d1d1d;--line:#343434;--yellow:#ffc400;--muted:#aaa;--white:#f5f5f5}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:16px system-ui,-apple-system,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font:16px system-ui,-apple-system,Arial,sans-serif}
 header{padding:22px 18px 16px;background:#191919;border-bottom:3px solid var(--yellow)}
-h1{font-size:23px;margin:0;font-weight:900;letter-spacing:.3px}header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+h1{font-size:23px;margin:0;font-weight:900;letter-spacing:.3px}
+.version{font-size:12px;color:#171717;background:var(--yellow);padding:3px 7px;border-radius:6px;vertical-align:middle}
+header p{margin:4px 0 0;color:var(--muted);font-size:13px}
 main{max-width:760px;margin:auto;padding:14px}
 nav{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
 nav button,.action{border:1px solid var(--line);background:#242424;color:#eee;border-radius:10px;padding:12px;font-weight:700}
 nav button.active,.action.primary{background:var(--yellow);color:#171717;border-color:var(--yellow)}
 .panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
-.panel.active{display:block}h2{font-size:18px;margin:0 0 14px}
+.panel.active{display:block}
+h2{font-size:18px;margin:0 0 14px}
+h3{font-size:15px;margin:18px 0 10px;color:var(--yellow)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 label{display:block;color:#ccc;font-size:13px;margin-bottom:5px}
 input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #494949;background:#101010;color:white;font-size:16px}
-.result{margin-top:14px;padding:14px;border-radius:10px;background:#111;border-left:4px solid var(--yellow)}
-.big{font-size:25px;font-weight:900;color:var(--yellow)}.muted{color:var(--muted);font-size:12px}
-.action{margin-top:12px;width:100%;cursor:pointer}.history{font-size:13px;color:#ddd;padding:8px 0;border-bottom:1px solid var(--line)}
+.result{margin-top:14px;padding:14px;border-radius:10px;background:#111;border-left:4px solid var(--yellow);line-height:1.8}
+.big{font-size:25px;font-weight:900;color:var(--yellow)}
+.muted{color:var(--muted);font-size:12px}
+.action{margin-top:12px;width:100%;cursor:pointer}
+.history{font-size:13px;color:#ddd;padding:8px 0;border-bottom:1px solid var(--line)}
+.pipe-line{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.note{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
 @media(max-width:420px){.grid{grid-template-columns:1fr}nav{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
-<header><h1>TP CALCUL PRO</h1><p>Calculs rapides de chantier · Terrassement & travaux publics</p></header>
+<header>
+<h1>TP CALCUL PRO <span class="version">V1.1</span></h1>
+<p>Calculs rapides de chantier · Terrassement & travaux publics</p>
+</header>
 <main>
 <nav id="tabs">
-<button class="active" data-tab="enrobe">Enrobé</button><button data-tab="grave">Grave / GNT</button>
-<button data-tab="tranchee">Tranchée</button><button data-tab="beton">Béton</button>
-<button data-tab="agglo">Agglos</button><button data-tab="camions">Camions</button>
+<button class="active" data-tab="enrobe">Enrobé</button>
+<button data-tab="grave">Grave / GNT</button>
+<button data-tab="tranchee">Tranchée</button>
+<button data-tab="remblai">Remblai</button>
+<button data-tab="beton">Béton</button>
+<button data-tab="agglo">Agglos</button>
+<button data-tab="camions">Camions</button>
 </nav>
+
 <section id="enrobe" class="panel active">
-<h2>Calcul d’enrobé</h2><div class="grid">
+<h2>Calcul d’enrobé</h2>
+<div class="grid">
 <div><label>Longueur (m)</label><input id="eL" type="number" step=".01" value="10"></div>
 <div><label>Largeur (m)</label><input id="eW" type="number" step=".01" value="3"></div>
 <div><label>Épaisseur compactée (cm)</label><input id="eT" type="number" step=".1" value="5"></div>
 <div><label>Densité (t/m³)</label><input id="eD" type="number" step=".01" value="2.4"></div>
 <div><label>Marge (%)</label><input id="eM" type="number" value="5"></div>
-</div><div class="result" id="eOut">Renseigne les dimensions.</div><button class="action primary" onclick="calculate('enrobe')">Calculer</button>
+</div>
+<div class="result" id="eOut">Renseigne les dimensions.</div>
+<button class="action primary" onclick="calculate('enrobe')">Calculer</button>
 </section>
+
 <section id="grave" class="panel">
-<h2>Grave / GNT / sable / gravillon</h2><div class="grid">
-<div><label>Longueur (m)</label><input id="gL" type="number" value="10" step=".01"></div><div><label>Largeur (m)</label><input id="gW" type="number" value="3" step=".01"></div>
-<div><label>Épaisseur (cm)</label><input id="gT" type="number" value="20" step=".1"></div><div><label>Densité (t/m³)</label><input id="gD" type="number" value="1.8" step=".01"></div>
-<div><label>Marge (%)</label><input id="gM" type="number" value="5"></div></div><div class="result" id="gOut">Renseigne les dimensions.</div><button class="action primary" onclick="calculate('grave')">Calculer</button>
+<h2>Grave / GNT / sable / gravillon</h2>
+<div class="grid">
+<div><label>Longueur (m)</label><input id="gL" type="number" value="10" step=".01"></div>
+<div><label>Largeur (m)</label><input id="gW" type="number" value="3" step=".01"></div>
+<div><label>Épaisseur (cm)</label><input id="gT" type="number" value="20" step=".1"></div>
+<div><label>Densité (t/m³)</label><input id="gD" type="number" value="1.8" step=".01"></div>
+<div><label>Marge (%)</label><input id="gM" type="number" value="5"></div>
+</div>
+<div class="result" id="gOut">Renseigne les dimensions.</div>
+<button class="action primary" onclick="calculate('grave')">Calculer</button>
 </section>
+
 <section id="tranchee" class="panel">
-<h2>Terrassement / tranchée</h2><div class="grid">
-<div><label>Longueur (m)</label><input id="tL" type="number" value="10" step=".01"></div><div><label>Largeur (m)</label><input id="tW" type="number" value=".4" step=".01"></div>
-<div><label>Profondeur (m)</label><input id="tH" type="number" value=".8" step=".01"></div><div><label>Coefficient de foisonnement (%)</label><input id="tF" type="number" value="25"></div>
-</div><div class="result" id="tOut">Renseigne les dimensions.</div><button class="action primary" onclick="calculate('tranchee')">Calculer</button>
+<h2>Terrassement / tranchée</h2>
+<div class="grid">
+<div><label>Longueur (m)</label><input id="tL" type="number" value="10" step=".01"></div>
+<div><label>Largeur (m)</label><input id="tW" type="number" value=".4" step=".01"></div>
+<div><label>Profondeur (m)</label><input id="tH" type="number" value=".8" step=".01"></div>
+<div><label>Coefficient de foisonnement (%)</label><input id="tF" type="number" value="25"></div>
+</div>
+<div class="note">Big bags de 1 m³. Le foisonnement est réglable selon la nature du terrain.</div>
+<div class="result" id="tOut">Renseigne les dimensions.</div>
+<button class="action primary" onclick="calculate('tranchee')">Calculer</button>
 </section>
+
+<section id="remblai" class="panel">
+<h2>Remblai de tranchée</h2>
+<div class="grid">
+<div><label>Longueur de tranchée (m)</label><input id="rL" type="number" value="10" step=".01"></div>
+<div><label>Largeur de tranchée (m)</label><input id="rW" type="number" value=".4" step=".01"></div>
+<div><label>Profondeur totale (m)</label><input id="rH" type="number" value=".8" step=".01"></div>
+<div><label>Lit de sable sous fourreaux (cm)</label><input id="rB" type="number" value="3" step=".5"></div>
+<div><label>Couverture de sable au-dessus du fourreau (cm)</label><input id="rC" type="number" value="20" step=".5"></div>
+<div><label>Écart entre fourreaux (cm)</label><input id="rG" type="number" value="2" step=".5"></div>
+</div>
+
+<h3>Fourreaux côte à côte</h3>
+<div class="note">Indique le diamètre extérieur et la quantité de chaque type de fourreau. Les lignes inutilisées restent à zéro.</div>
+<div class="pipe-line">
+<div><label>Diamètre 1 (mm)</label><input id="pD1" type="number" value="110"></div>
+<div><label>Quantité</label><input id="pN1" type="number" value="2"></div>
+</div>
+<div class="pipe-line">
+<div><label>Diamètre 2 (mm)</label><input id="pD2" type="number" value="90"></div>
+<div><label>Quantité</label><input id="pN2" type="number" value="0"></div>
+</div>
+<div class="pipe-line">
+<div><label>Diamètre 3 (mm)</label><input id="pD3" type="number" value="63"></div>
+<div><label>Quantité</label><input id="pN3" type="number" value="0"></div>
+</div>
+<div class="pipe-line">
+<div><label>Diamètre 4 (mm)</label><input id="pD4" type="number" value="40"></div>
+<div><label>Quantité</label><input id="pN4" type="number" value="0"></div>
+</div>
+
+<h3>Densités et marge</h3>
+<div class="grid">
+<div><label>Densité sable (t/m³)</label><input id="rDS" type="number" value="1.6" step=".01"></div>
+<div><label>Densité GNT (t/m³)</label><input id="rDG" type="number" value="1.8" step=".01"></div>
+<div><label>Marge matériaux (%)</label><input id="rM" type="number" value="5"></div>
+</div>
+<div class="result" id="rOut">Renseigne les dimensions et les fourreaux.</div>
+<button class="action primary" onclick="calculate('remblai')">Calculer le remblai</button>
+</section>
+
 <section id="beton" class="panel">
-<h2>Volume de béton</h2><div class="grid">
-<div><label>Longueur (m)</label><input id="bL" type="number" value="2" step=".01"></div><div><label>Largeur (m)</label><input id="bW" type="number" value="1" step=".01"></div>
-<div><label>Hauteur / épaisseur (m)</label><input id="bH" type="number" value=".2" step=".01"></div><div><label>Nombre d’éléments</label><input id="bN" type="number" value="1"></div>
-<div><label>Marge (%)</label><input id="bM" type="number" value="5"></div></div><div class="result" id="bOut">Renseigne les dimensions.</div><button class="action primary" onclick="calculate('beton')">Calculer</button>
+<h2>Volume de béton</h2>
+<div class="grid">
+<div><label>Longueur (m)</label><input id="bL" type="number" value="2" step=".01"></div>
+<div><label>Largeur (m)</label><input id="bW" type="number" value="1" step=".01"></div>
+<div><label>Hauteur / épaisseur (m)</label><input id="bH" type="number" value=".2" step=".01"></div>
+<div><label>Nombre d’éléments</label><input id="bN" type="number" value="1"></div>
+<div><label>Marge (%)</label><input id="bM" type="number" value="5"></div>
+</div>
+<div class="result" id="bOut">Renseigne les dimensions.</div>
+<button class="action primary" onclick="calculate('beton')">Calculer</button>
 </section>
+
 <section id="agglo" class="panel">
-<h2>Mur en agglos</h2><div class="grid">
-<div><label>Longueur du mur (m)</label><input id="aL" type="number" value="10" step=".01"></div><div><label>Hauteur du mur (m)</label><input id="aH" type="number" value="1.5" step=".01"></div>
-<div><label>Longueur agglo (cm)</label><input id="aB" type="number" value="50"></div><div><label>Hauteur agglo (cm)</label><input id="aV" type="number" value="20"></div>
-<div><label>Ouvertures (m²)</label><input id="aO" type="number" value="0" step=".01"></div><div><label>Perte (%)</label><input id="aM" type="number" value="5"></div>
-</div><div class="result" id="aOut">Renseigne les dimensions.</div><button class="action primary" onclick="calculate('agglo')">Calculer</button>
+<h2>Mur en agglos</h2>
+<div class="grid">
+<div><label>Longueur du mur (m)</label><input id="aL" type="number" value="10" step=".01"></div>
+<div><label>Hauteur du mur (m)</label><input id="aH" type="number" value="1.5" step=".01"></div>
+<div><label>Longueur agglo (cm)</label><input id="aB" type="number" value="50"></div>
+<div><label>Hauteur agglo (cm)</label><input id="aV" type="number" value="20"></div>
+<div><label>Ouvertures (m²)</label><input id="aO" type="number" value="0" step=".01"></div>
+<div><label>Perte (%)</label><input id="aM" type="number" value="5"></div>
+</div>
+<div class="result" id="aOut">Renseigne les dimensions.</div>
+<button class="action primary" onclick="calculate('agglo')">Calculer</button>
 </section>
+
 <section id="camions" class="panel">
-<h2>Nombre de camions</h2><div class="grid">
-<div><label>Quantité totale (tonnes ou m³)</label><input id="cQ" type="number" value="25" step=".1"></div><div><label>Capacité d’un camion</label><input id="cC" type="number" value="15" step=".1"></div>
-</div><div class="result" id="cOut">Renseigne les quantités.</div><button class="action primary" onclick="calculate('camions')">Calculer</button>
+<h2>Nombre de camions</h2>
+<div class="grid">
+<div><label>Quantité totale (tonnes ou m³)</label><input id="cQ" type="number" value="25" step=".1"></div>
+<div><label>Capacité d’un camion</label><input id="cC" type="number" value="15" step=".1"></div>
+</div>
+<div class="result" id="cOut">Renseigne les quantités.</div>
+<button class="action primary" onclick="calculate('camions')">Calculer</button>
 </section>
+
 <section class="panel" style="display:block">
-<h2>Historique des calculs</h2><div id="history" class="muted">Les derniers calculs apparaîtront ici.</div><button class="action" onclick="clearHistory()">Effacer l’historique</button>
+<h2>Historique des calculs</h2>
+<div id="history" class="muted">Les derniers calculs apparaîtront ici.</div>
+<button class="action" onclick="clearHistory()">Effacer l’historique</button>
 </section>
 </main>
+
 <script>
-const $=id=>document.getElementById(id), val=id=>Number($(id).value)||0;
-document.querySelectorAll('#tabs button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));btn.classList.add('active');$(btn.dataset.tab).classList.add('active')}));
-function fmt(n,d=2){return n.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d})}
-function show(id,html,title){$(id).innerHTML=html;save(title,html.replace(/<[^>]*>/g,' '))}
+const $=id=>document.getElementById(id);
+const val=id=>Number($(id).value)||0;
+
+document.querySelectorAll('#tabs button').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('active'));
+ document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+ btn.classList.add('active');
+ $(btn.dataset.tab).classList.add('active');
+}));
+
+function fmt(n,d=2){
+ return n.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+}
+
+function show(id,html,title){
+ $(id).innerHTML=html;
+ save(title,html.replace(/<[^>]*>/g,' '));
+}
+
 function calculate(type){
  let html='',title='';
- if(type==='enrobe'){let area=val('eL')*val('eW'),vol=area*val('eT')/100,ton=vol*val('eD'),total=ton*(1+val('eM')/100);title='Enrobé';html=`Surface : <b>${fmt(area)} m²</b><br>Volume compacté : <b>${fmt(vol)} m³</b><br>Tonnes théoriques : <b>${fmt(ton)} t</b><br><span class="big">${fmt(total)} tonnes</span><br>Avec marge de ${fmt(val('eM'),1)} %`}
- if(type==='grave'){let area=val('gL')*val('gW'),vol=area*val('gT')/100,ton=vol*val('gD'),total=ton*(1+val('gM')/100);title='Grave / GNT';html=`Surface : <b>${fmt(area)} m²</b><br>Volume : <b>${fmt(vol)} m³</b><br><span class="big">${fmt(total)} tonnes</span><br>Avec marge de ${fmt(val('gM'),1)} %`}
- if(type==='tranchee'){let vol=val('tL')*val('tW')*val('tH'),foisonne=vol*(1+val('tF')/100);title='Tranchée';html=`Volume en place : <b>${fmt(vol)} m³</b><br><span class="big">${fmt(foisonne)} m³</span><br>Volume foisonné (+${fmt(val('tF'),1)} %)` }
- if(type==='beton'){let vol=val('bL')*val('bW')*val('bH')*val('bN'),total=vol*(1+val('bM')/100);title='Béton';html=`Volume net : <b>${fmt(vol)} m³</b><br><span class="big">${fmt(total)} m³</span><br>Avec marge de ${fmt(val('bM'),1)} %`}
- if(type==='agglo'){let area=Math.max(0,val('aL')*val('aH')-val('aO')),unit=val('aB')/100*val('aV')/100,count=unit>0?Math.ceil(area/unit*(1+val('aM')/100)):0;title='Mur en agglos';html=`Surface nette : <b>${fmt(area)} m²</b><br><span class="big">${count} agglos</span><br>Perte incluse : ${fmt(val('aM'),1)} %`}
- if(type==='camions'){let q=val('cQ'),c=val('cC'),count=c>0?Math.ceil(q/c):0;title='Camions';html=`<span class="big">${count} camions</span><br>${fmt(q)} à transporter, capacité ${fmt(c)} par camion`}
- const id={enrobe:'eOut',grave:'gOut',tranchee:'tOut',beton:'bOut',agglo:'aOut',camions:'cOut'}[type];show(id,html,title);
+
+ if(type==='enrobe'){
+  let area=val('eL')*val('eW');
+  let vol=area*val('eT')/100;
+  let ton=vol*val('eD');
+  let total=ton*(1+val('eM')/100);
+  title='Enrobé';
+  html=`Surface : <b>${fmt(area)} m²</b><br>Volume compacté : <b>${fmt(vol)} m³</b><br>Tonnes théoriques : <b>${fmt(ton)} t</b><br><span class="big">${fmt(total)} tonnes</span><br>Avec marge de ${fmt(val('eM'),1)} %`;
+ }
+
+ if(type==='grave'){
+  let area=val('gL')*val('gW');
+  let vol=area*val('gT')/100;
+  let ton=vol*val('gD');
+  let total=ton*(1+val('gM')/100);
+  title='Grave / GNT';
+  html=`Surface : <b>${fmt(area)} m²</b><br>Volume : <b>${fmt(vol)} m³</b><br><span class="big">${fmt(total)} tonnes</span><br>Avec marge de ${fmt(val('gM'),1)} %`;
+ }
+
+ if(type==='tranchee'){
+  let vol=val('tL')*val('tW')*val('tH');
+  let foisonne=vol*(1+val('tF')/100);
+  let bags=Math.ceil(foisonne);
+  title='Tranchée / évacuation';
+  html=`Volume excavé en place : <b>${fmt(vol)} m³</b><br>Foisonnement : <b>+${fmt(val('tF'),1)} %</b><br>Volume foisonné : <b>${fmt(foisonne)} m³</b><br><span class="big">${bags} big bags</span><br>Big bags de 1 m³, arrondi à l'unité supérieure`;
+ }
+
+ if(type==='remblai'){
+  let L=val('rL'),W=val('rW'),H=val('rH');
+  let bedding=val('rB')/100;
+  let cover=val('rC')/100;
+  let gap=val('rG')/100;
+  let pipes=[];
+  for(let i=1;i<=4;i++){
+   let d=val('pD'+i)/1000;
+   let n=val('pN'+i);
+   if(n<0||!Number.isInteger(n)){
+    $('rOut').innerHTML='Erreur : les quantités de fourreaux doivent être des nombres entiers positifs.';
+    return;
+   }
+   if(n>0&&d<=0){
+    $('rOut').innerHTML='Erreur : indique un diamètre valide pour chaque fourreau utilisé.';
+    return;
+   }
+   if(n>0)pipes.push({d,n});
+  }
+
+  if(L<=0||W<=0||H<=0||pipes.length===0||val('rDS')<=0||val('rDG')<=0){
+   $('rOut').innerHTML='Vérifie les dimensions, les fourreaux et les densités.';
+   return;
+  }
+
+  let count=pipes.reduce((s,p)=>s+p.n,0);
+  let maxD=Math.max(...pipes.map(p=>p.d));
+  let occupied=pipes.reduce((s,p)=>s+p.d*p.n,0)+Math.max(0,count-1)*gap;
+  let sandHeight=bedding+maxD+cover;
+
+  if(occupied>W){
+   $('rOut').innerHTML=`<b>Attention :</b> les fourreaux occupent ${fmt(occupied)} m de largeur, mais la tranchée ne fait que ${fmt(W)} m.`;
+   return;
+  }
+  if(sandHeight>H){
+   $('rOut').innerHTML=`<b>Attention :</b> la hauteur du lit de sable, des fourreaux et de leur couverture (${fmt(sandHeight)} m) dépasse la profondeur de tranchée (${fmt(H)} m).`;
+   return;
+  }
+
+  let trench=L*W*H;
+  let sandZone=L*W*sandHeight;
+  let pipeVolume=pipes.reduce((s,p)=>s+p.n*Math.PI*Math.pow(p.d/2,2)*L,0);
+  let sand=Math.max(0,sandZone-pipeVolume);
+  let gnt=Math.max(0,trench-sandZone);
+  let margin=1+val('rM')/100;
+  let sandTon=sand*val('rDS')*margin;
+  let gntTon=gnt*val('rDG')*margin;
+
+  title='Remblai';
+  html=`Volume total de tranchée : <b>${fmt(trench)} m³</b><br>
+Largeur occupée par les fourreaux : ${fmt(occupied)} m<br>
+Hauteur de la zone sable : ${fmt(sandHeight)} m
+<h3>Matériaux sable</h3>
+Volume estimé : <b>${fmt(sand)} m³</b><br>
+<span class="big">${fmt(sandTon)} tonnes</span><br>
+<h3>Matériaux GNT</h3>
+Volume estimé : <b>${fmt(gnt)} m³</b><br>
+<span class="big">${fmt(gntTon)} tonnes</span><br>
+Marge matériaux incluse : ${fmt(val('rM'),1)} %<br>
+<span class="note">Estimation géométrique : le sable remplit la zone sous et autour des fourreaux jusqu'au niveau de couverture demandé. Les volumes ne remplacent pas les prescriptions du chantier.</span>`;
+ }
+
+ if(type==='beton'){
+  let vol=val('bL')*val('bW')*val('bH')*val('bN');
+  let total=vol*(1+val('bM')/100);
+  title='Béton';
+  html=`Volume net : <b>${fmt(vol)} m³</b><br><span class="big">${fmt(total)} m³</span><br>Avec marge de ${fmt(val('bM'),1)} %`;
+ }
+
+ if(type==='agglo'){
+  let area=Math.max(0,val('aL')*val('aH')-val('aO'));
+  let unit=val('aB')/100*val('aV')/100;
+  let count=unit>0?Math.ceil(area/unit*(1+val('aM')/100)):0;
+  title='Mur en agglos';
+  html=`Surface nette : <b>${fmt(area)} m²</b><br><span class="big">${count} agglos</span><br>Perte incluse : ${fmt(val('aM'),1)} %`;
+ }
+
+ if(type==='camions'){
+  let q=val('cQ'),c=val('cC');
+  let count=c>0?Math.ceil(q/c):0;
+  title='Camions';
+  html=`<span class="big">${count} camions</span><br>${fmt(q)} à transporter, capacité ${fmt(c)} par camion`;
+ }
+
+ const id={enrobe:'eOut',grave:'gOut',tranchee:'tOut',remblai:'rOut',beton:'bOut',agglo:'aOut',camions:'cOut'}[type];
+ show(id,html,title);
 }
-function save(title,content){let h=JSON.parse(localStorage.getItem('tpHist')||'[]');h.unshift({title,content,date:new Date().toLocaleString('fr-FR')});h=h.slice(0,12);localStorage.setItem('tpHist',JSON.stringify(h));renderHistory()}
-function renderHistory(){let h=JSON.parse(localStorage.getItem('tpHist')||'[]');$('history').innerHTML=h.length?h.map(x=>`<div class="history"><b>${x.title}</b> · ${x.date}<br>${x.content}</div>`).join(''):'Les derniers calculs apparaîtront ici.'}
-function clearHistory(){localStorage.removeItem('tpHist');renderHistory()}
+
+function save(title,content){
+ let h=JSON.parse(localStorage.getItem('tpHist')||'[]');
+ h.unshift({title,content,date:new Date().toLocaleString('fr-FR')});
+ h=h.slice(0,12);
+ localStorage.setItem('tpHist',JSON.stringify(h));
+ renderHistory();
+}
+
+function renderHistory(){
+ let h=JSON.parse(localStorage.getItem('tpHist')||'[]');
+ $('history').innerHTML=h.length?h.map(x=>`<div class="history"><b>${x.title}</b> · ${x.date}<br>${x.content}</div>`).join(''):'Les derniers calculs apparaîtront ici.';
+}
+
+function clearHistory(){
+ localStorage.removeItem('tpHist');
+ renderHistory();
+}
+
 renderHistory();
 </script>
-</body></html>
+</body>
+</html>
