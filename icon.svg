@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="96" fill="#171717"/>
+<path d="M70 350h372v82H70z" fill="#ffc400"/>
+<path d="M115 315l88-160h106l88 160H115z" fill="none" stroke="#ffc400" stroke-width="26"/>
+<text x="256" y="405" font-family="Arial" font-size="54" font-weight="900" text-anchor="middle" fill="#171717">TP</text>
+</svg>
