@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171717">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>TP Calcul Pro</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111;color:#f5f5f5;font-family:Arial,sans-serif}
+header{background:#1b1b1b;padding:20px;text-align:center;border-bottom:3px solid #ffc400}
+h1{margin:0;color:#ffc400;font-size:25px}
+header p{margin:6px 0 0;color:#aaa}
+nav{display:flex;overflow-x:auto;background:#202020;padding:8px;gap:7px}
+nav button{white-space:nowrap;background:#333;color:white;border:0;border-radius:8px;padding:12px}
+nav button.active{background:#ffc400;color:#111;font-weight:bold}
+main{padding:15px;max-width:650px;margin:auto}
+.panel{display:none}
+.panel.active{display:block}
+h2{color:#ffc400;font-size:21px}
+label{display:block;margin:14px 0 6px;color:#ddd}
+input{width:100%;padding:13px;border-radius:8px;border:1px solid #555;background:#292929;color:white;font-size:17px}
+.action{width:100%;padding:15px;margin-top:18px;background:#ffc400;color:#111;border:0;border-radius:9px;font-weight:bold;font-size:17px}
+.result{margin-top:16px;background:#252525;border-left:4px solid #ffc400;padding:15px;border-radius:8px;line-height:1.8}
+.result strong{color:#ffc400}
+.small{color:#999;font-size:13px}
+hr{border:0;border-top:1px solid #444;margin:20px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>🚧 TP CALCUL PRO</h1>
+<p>Calculs rapides de chantier</p>
+</header>
+
+<nav>
+<button class="active" onclick="show('enrobe',this)">Enrobé</button>
+<button onclick="show('materiaux',this)">Matériaux</button>
+<button onclick="show('tranchee',this)">Tranchée</button>
+<button onclick="show('beton',this)">Béton</button>
+<button onclick="show('agglos',this)">Agglos</button>
+<button onclick="show('camions',this)">Camions</button>
+<button onclick="show('historique',this)">Historique</button>
+</nav>
+
+<main>
+
+<section id="enrobe" class="panel active">
+<h2>Calcul d'enrobé</h2>
+<label>Longueur (m)</label><input id="eL" type="number" step="any">
+<label>Largeur (m)</label><input id="eW" type="number" step="any">
+<label>Épaisseur compactée (cm)</label><input id="eE" type="number" step="any">
+<label>Densité (tonnes/m³)</label><input id="eD" type="number" step="any" value="2.4">
+<label>Marge (%)</label><input id="eM" type="number" step="any" value="5">
+<button class="action" onclick="enrobe()">CALCULER</button>
+<div id="eR" class="result">Renseigne les dimensions pour calculer.</div>
+</section>
+
+<section id="materiaux" class="panel">
+<h2>Grave / GNT / Sable / Gravillon</h2>
+<label>Longueur (m)</label><input id="mL" type="number" step="any">
+<label>Largeur (m)</label><input id="mW" type="number" step="any">
+<label>Épaisseur (cm)</label><input id="mE" type="number" step="any">
+<label>Densité (tonnes/m³)</label><input id="mD" type="number" step="any" value="1.8">
+<label>Marge (%)</label><input id="mM" type="number" step="any" value="5">
+<button class="action" onclick="materiaux()">CALCULER</button>
+<div id="mR" class="result">Renseigne les dimensions pour calculer.</div>
+</section>
+
+<section id="tranchee" class="panel">
+<h2>Calcul de tranchée</h2>
+<label>Longueur (m)</label><input id="tL" type="number" step="any">
+<label>Largeur (cm)</label><input id="tW" type="number" step="any">
+<label>Profondeur (cm)</label><input id="tP" type="number" step="any">
+<label>Coefficient de foisonnement (%)</label><input id="tF" type="number" step="any" value="25">
+<button class="action" onclick="tranchee()">CALCULER</button>
+<div id="tR" class="result">Renseigne les dimensions pour calculer.</div>
+</section>
+
+<section id="beton" class="panel">
+<h2>Calcul de béton</h2>
+<label>Longueur (m)</label><input id="bL" type="number" step="any">
+<label>Largeur (m)</label><input id="bW" type="number" step="any">
+<label>Épaisseur / hauteur (cm)</label><input id="bH" type="number" step="any">
+<label>Nombre d'éléments identiques</label><input id="bN" type="number" step="1" value="1">
+<label>Marge (%)</label><input id="bM" type="number" step="any" value="5">
+<button class="action" onclick="beton()">CALCULER</button>
+<div id="bR" class="result">Renseigne les dimensions pour calculer.</div>
+</section>
+
+<section id="agglos" class="panel">
+<h2>Calcul d'agglos</h2>
+<label>Longueur du mur (m)</label><input id="aL" type="number" step="any">
+<label>Hauteur du mur (m)</label><input id="aH" type="number" step="any">
+<label>Longueur d'un agglo (cm)</label><input id="aB" type="number" step="any" value="50">
+<label>Hauteur d'un agglo (cm)</label><input id="aC" type="number" step="any" value="20">
+<label>Surface des ouvertures (m²)</label><input id="aO" type="number" step="any" value="0">
+<label>Perte (%)</label><input id="aP" type="number" step="any" value="5">
+<button class="action" onclick="agglos()">CALCULER</button>
+<div id="aR" class="result">Renseigne les dimensions pour calculer.</div>
+</section>
+
+<section id="camions" class="panel">
+<h2>Calcul de camions</h2>
+<label>Quantité totale à transporter (tonnes ou m³)</label><input id="cT" type="number" step="any">
+<label>Capacité d'un camion (même unité)</label><input id="cC" type="number" step="any">
+<button class="action" onclick="camions()">CALCULER</button>
+<div id="cR" class="result">Renseigne les quantités pour calculer.</div>
+</section>
+
+<section id="historique" class="panel">
+<h2>Historique des calculs</h2>
+<div id="history">Aucun calcul enregistré.</div>
+<button class="action" onclick="clearHistory()">EFFACER L'HISTORIQUE</button>
+</section>
+
+<p class="small">Les résultats sont indicatifs. Vérifie les densités et coefficients selon les matériaux utilisés.</p>
+</main>
+
+<script>
+function show(id,btn){
+document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+btn.classList.add('active');
+}
+function val(id){return Number(document.getElementById(id).value)}
+function fmt(n){return n.toLocaleString('fr-FR',{maximumFractionDigits:3})}
+function save(title,result){
+let h=JSON.parse(localStorage.getItem('tpHistory')||'[]');
+h.unshift({title,result,date:new Date().toLocaleString('fr-FR')});
+localStorage.setItem('tpHistory',JSON.stringify(h.slice(0,30)));
+renderHistory();
+}
+function renderHistory(){
+let h=JSON.parse(localStorage.getItem('tpHistory')||'[]');
+document.getElementById('history').innerHTML=h.length?h.map(x=>'<div class="result"><strong>'+x.title+'</strong><br>'+x.result+'<br><span class="small">'+x.date+'</span></div>').join(''):'Aucun calcul enregistré.';
+}
+function clearHistory(){localStorage.removeItem('tpHistory');renderHistory()}
+function enrobe(){
+let l=val('eL'),w=val('eW'),e=val('eE'),d=val('eD'),m=val('eM');
+if(!l||!w||!e||!d||l<0||w<0||e<0||d<0){alert('Vérifie les dimensions et la densité.');return}
+let s=l*w,v=s*e/100,t=v*d,tm=t*(1+m/100);
+let r='Surface : '+fmt(s)+' m²<br>Volume compacté : '+fmt(v)+' m³<br>Tonnage théorique : '+fmt(t)+' t<br><strong>Avec marge : '+fmt(tm)+' tonnes</strong>';
+document.getElementById('eR').innerHTML=r;save('Enrobé',r);
+}
+function materiaux(){
+let l=val('mL'),w=val('mW'),e=val('mE'),d=val('mD'),m=val('mM');
+if(!l||!w||!e||!d||l<0||w<0||e<0||d<0){alert('Vérifie les dimensions et la densité.');return}
+let v=l*w*e/100,t=v*d,tm=t*(1+m/100);
+let r='Volume : '+fmt(v)+' m³<br>Tonnage théorique : '+fmt(t)+' t<br><strong>Avec marge : '+fmt(tm)+' tonnes</strong>';
+document.getElementById('mR').innerHTML=r;save('Matériaux',r);
+}
+function tranchee(){
+let l=val('tL'),w=val('tW'),p=val('tP'),f=val('tF');
+if(!l||!w||!p||l<0||w<0||p<0){alert('Vérifie les dimensions.');return}
+let v=l*w/100*p/100,vf=v*(1+f/100);
+let r='Volume en place : '+fmt(v)+' m³<br><strong>Volume foisonné : '+fmt(vf)+' m³</strong>';
+document.getElementById('tR').innerHTML=r;save('Tranchée',r);
+}
+function beton(){
+let l=val('bL'),w=val('bW'),h=val('bH'),n=val('bN'),m=val('bM');
+if(!l||!w||!h||!n||l<0||w<0||h<0||n<0){alert('Vérifie les dimensions.');return}
+let v=l*w*h/100*n,vm=v*(1+m/100);
+let r='Volume total : '+fmt(v)+' m³<br><strong>Avec marge : '+fmt(vm)+' m³</strong>';
+document.getElementById('bR').innerHTML=r;save('Béton',r);
+}
+function agglos(){
+let l=val('aL'),h=val('aH'),b=val('aB'),c=val('aC'),o=val('aO'),p=val('aP');
+if(!l||!h||!b||!c||l<0||h<0||b<=0||c<=0){alert('Vérifie les dimensions.');return}
+let s=Math.max(0,l*h-o),unite=b/100*c/100,n=s/unite,nt=Math.ceil(n*(1+p/100));
+let r='Surface nette : '+fmt(s)+' m²<br>Nombre théorique : '+fmt(n)+'<br><strong>À prévoir : '+nt+' agglos</strong>';
+document.getElementById('aR').innerHTML=r;save('Agglos',r);
+}
+function camions(){
+let t=val('cT'),c=val('cC');
+if(t<=0||c<=0){alert('Vérifie les quantités.');return}
+let n=Math.ceil(t/c);
+let r='Nombre de camions : <strong>'+n+'</strong><br>Dernier chargement : '+fmt(t-(n-1)*c);
+document.getElementById('cR').innerHTML=r;save('Camions',r);
+}
+renderHistory();
+if('serviceWorker' in navigator){
+window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));
+}
+</script>
+</body>
+</html>
