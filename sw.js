@@ -2,8 +2,7 @@ const CACHE_NAME = "tp-calcul-pro-v1";
 const FILES = [
   "./",
   "./index.html",
-  "./manifest.json",
-  "./icon.svg"
+  "./manifest.json"
 ];
 
 self.addEventListener("install", event => {
