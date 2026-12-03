@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "tp-calcul-pro-v4";
+const CACHE_NAME = "tp-calcul-pro-v5";
 
 const FILES = [
   "./",
