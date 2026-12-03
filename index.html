@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#171717">
-<title>TP Calcul Pro V1.3</title>
+<title>TP Calcul Pro V1.4</title>
 <style>
 :root{--bg:#111;--panel:#1d1d1d;--line:#343434;--yellow:#ffc400;--muted:#aaa;--white:#f5f5f5}
 *{box-sizing:border-box}
@@ -37,7 +37,7 @@ input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #494949;
 </head>
 <body>
 <header>
-<h1>TP CALCUL PRO <span class="version">V1.3</span></h1>
+<h1>TP CALCUL PRO <span class="version">V1.4</span></h1>
 <p>Calculs rapides de chantier · Terrassement & travaux publics</p>
 </header>
 <main>
@@ -119,21 +119,14 @@ input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #494949;
 <section id="beton" class="panel">
 <h2>Volume de béton</h2>
 <div class="grid">
-<div><label>Longueur (m)</label><input id="bL" type="number" value="2" step=".01"></div>
-<div><label>Largeur (m)</label><input id="bW" type="number" value="1" step=".01"></div>
-<div><label>Hauteur / épaisseur (m)</label><input id="bH" type="number" value=".2" step=".01"></div>
-<div><label>Nombre d’éléments</label><input id="bN" type="number" value="1"></div>
-<div><label>Marge (%)</label><input id="bM" type="number" value="5"></div>
-</div>
-<div class="result" id="bOut">Renseigne les dimensions.</div>
-<button class="action primary" onclick="calculate('beton')">Calculer</button>
-
-<h3>Quantité d’eau pour sacs de béton ou mortier</h3>
-<div class="grid">
 <div>
 <label>Type de produit</label>
 <select id="wType">
-<option value="beton">Béton prêt à gâcher</option>
+<option value="beton-courant">Béton courant</option>
+<option value="fondation">Béton de fondation</option>
+<option value="bordure">Béton de bordure</option>
+<option value="dalle">Béton de dalle</option>
+<option value="scellement">Béton de scellement</option>
 <option value="mortier">Mortier prêt à gâcher</option>
 </select>
 </div>
@@ -146,14 +139,15 @@ input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #494949;
 <option value="40">40 kg</option>
 </select>
 </div>
-<div>
-<label>Nombre de sacs</label>
-<input id="wBags" type="number" min="1" step="1" value="1">
+<div><label>Longueur (m)</label><input id="bL" type="number" value="2" step=".01"></div>
+<div><label>Largeur (m)</label><input id="bW" type="number" value="1" step=".01"></div>
+<div><label>Hauteur / épaisseur (m)</label><input id="bH" type="number" value=".2" step=".01"></div>
+<div><label>Nombre d’éléments</label><input id="bN" type="number" value="1" step="1"></div>
+<div><label>Marge (%)</label><input id="bM" type="number" value="5"></div>
 </div>
-</div>
-<div class="result" id="wOut">Indique le nombre de sacs pour estimer l’eau nécessaire.</div>
-<button class="action primary" onclick="calculateWater()">Calculer l’eau</button>
-<div class="note">Estimation indicative : béton 3 à 4 L par sac de 25 kg, mortier 3,5 à 4,5 L par sac de 25 kg, ajustée au poids du sac. La quantité exacte dépend du fabricant et doit être vérifiée sur l’emballage.</div>
+<div class="note">Le rendement et le dosage d'eau sont estimés. Vérifie toujours les indications du fabricant sur le sac.</div>
+<div class="result" id="bOut">Renseigne les dimensions pour obtenir le volume, le nombre de sacs et l’eau nécessaire.</div>
+<button class="action primary" onclick="calculate('beton')">Calculer</button>
 </section>
 
 <section id="agglo" class="panel">
@@ -290,10 +284,51 @@ Marge matériaux incluse : ${fmt(val('rM'),1)} %<br>
  }
 
  if(type==='beton'){
-  let vol=val('bL')*val('bW')*val('bH')*val('bN');
-  let total=vol*(1+val('bM')/100);
+  let L=val('bL');
+  let W=val('bW');
+  let H=val('bH');
+  let N=val('bN');
+  let margin=val('bM');
+  let weight=val('wWeight');
+  let product=$('wType').value;
+
+  if(L<=0||W<=0||H<=0||N<=0||!Number.isInteger(N)||margin<0||weight<=0){
+   $('bOut').innerHTML='Vérifie les dimensions, le nombre d’éléments et la marge.';
+   return;
+  }
+
+  let volume=L*W*H*N;
+  let total=volume*(1+margin/100);
+
+  // Hypothèse provisoire : 0,5 litre de produit fini par kg de poudre.
+  let yieldPerBag=weight*0.5;
+  let bags=Math.ceil(total*1000/yieldPerBag);
+  let totalWeight=bags*weight;
+
+  let minPer25=product==='mortier'?3.5:3;
+  let maxPer25=product==='mortier'?4.5:4;
+  let waterFactor=weight/25*bags;
+  let waterMin=minPer25*waterFactor;
+  let waterMax=maxPer25*waterFactor;
+
+  let names={
+   'beton-courant':'Béton courant',
+   'fondation':'Béton de fondation',
+   'bordure':'Béton de bordure',
+   'dalle':'Béton de dalle',
+   'scellement':'Béton de scellement',
+   'mortier':'Mortier prêt à gâcher'
+  };
+
   title='Béton';
-  html=`Volume net : <b>${fmt(vol)} m³</b><br><span class="big">${fmt(total)} m³</span><br>Avec marge de ${fmt(val('bM'),1)} %`;
+  html=`Produit : <b>${names[product]}</b><br>
+Volume net : <b>${fmt(volume)} m³</b><br>
+Volume avec marge : <b>${fmt(total)} m³</b><br>
+Nombre de sacs de ${weight} kg : <span class="big">${bags} sacs</span><br>
+Poids total de produit : <b>${fmt(totalWeight,0)} kg</b><br>
+Quantité totale d'eau : <span class="big">${fmt(waterMin,1)} à ${fmt(waterMax,1)} litres</span><br>
+Eau par sac : <b>${fmt(waterMin/bags,1)} à ${fmt(waterMax/bags,1)} L</b><br>
+<span class="note">Estimations indicatives basées sur un rendement provisoire de 0,5 L de produit fini par kg de poudre. Le rendement et le dosage d'eau réels dépendent du fabricant. Vérifie toujours les indications sur le sac.</span>`;
  }
 
  if(type==='agglo'){
@@ -313,29 +348,6 @@ Marge matériaux incluse : ${fmt(val('rM'),1)} %<br>
 
  const id={enrobe:'eOut',tranchee:'tOut',remblai:'rOut',beton:'bOut',agglo:'aOut',camions:'cOut'}[type];
  show(id,html,title);
-}
-
-function calculateWater(){
- let weight=val('wWeight');
- let bags=val('wBags');
- let type=$('wType').value;
-
- if(!Number.isInteger(bags)||bags<=0||weight<=0){
-  $('wOut').innerHTML='Indique un nombre de sacs entier supérieur à zéro.';
-  return;
- }
-
- let minPer25=type==='mortier'?3.5:3;
- let maxPer25=type==='mortier'?4.5:4;
- let factor=weight/25*bags;
- let min=minPer25*factor;
- let max=maxPer25*factor;
- let product=type==='mortier'?'Mortier':'Béton';
-
- let html=`${product} : <b>${bags} sac(s) de ${weight} kg</b><br>Quantité indicative : <span class="big">${fmt(min,1)} à ${fmt(max,1)} litres d’eau</span><br>Soit ${fmt(min/bags,1)} à ${fmt(max/bags,1)} L par sac.`;
-
- $('wOut').innerHTML=html;
- save('Eau pour '+product.toLowerCase(),html.replace(/<[^>]*>/g,' '));
 }
 
 function save(title,content){
